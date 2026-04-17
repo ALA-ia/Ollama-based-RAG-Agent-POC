@@ -30,7 +30,6 @@ def _vector_store(document_id: str) -> Chroma:
     client = chromadb.PersistentClient(path=str(spec.persist_directory))
     return Chroma(
         collection_name=spec.collection_name,
-        persist_directory=str(spec.persist_directory),
         client=client,
         embedding_function=get_embeddings(),
     )
@@ -81,15 +80,10 @@ def rebuild_document_database(document_id: str) -> int:
 
 @lru_cache(maxsize=None)
 def get_vector_store(document_id: str) -> Chroma:
-    try:
-        vector_store = _vector_store(document_id)
-        if _collection_count(vector_store) == 0:
-            _seed_vector_store(document_id, vector_store)
-        return vector_store
-    except Exception:
-        # Recover from incompatible or corrupted local Chroma state by rebuilding it.
-        rebuild_document_database(document_id)
-        return _vector_store(document_id)
+    vector_store = _vector_store(document_id)
+    if _collection_count(vector_store) == 0:
+        _seed_vector_store(document_id, vector_store)
+    return vector_store
 
 
 def rebuild_all_document_databases() -> dict[str, int]:

@@ -15,5 +15,6 @@ dependencies = [
     "fastmcp>=2.10.5",
     "httpx>=0.28.1",
     "pypdf>=6.0.0",
+    "pyodbc>=5.0.1",
     "ruff>=0.15.9",
 ]

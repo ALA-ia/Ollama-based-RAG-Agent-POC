@@ -15,11 +15,16 @@ from rag.retriever import (
 
 MODEL_NAME = "gemma4-e4b-m1-16gb"
 SERVER_PATH = Path(__file__).resolve().parent / "servers" / "restful_api_mcp.py"
+SQL_SERVER_PATH = Path(__file__).resolve().parent / "servers" / "sql_mcp.py"
 
 SYSTEM_PROMPT = (
-    "Eres un asistente útil con acceso a dos fuentes de herramientas locales. "
+    "Eres un asistente útil con acceso a varias fuentes de herramientas locales. "
     "Responde siempre en español. "
     "Usa las herramientas MCP de restful_api_dev para preguntas sobre objetos de restful-api.dev. "
+    "Usa las herramientas MCP de sql_coopnama para consultas sobre la base de datos CoopnamaDB: "
+    "  - list_tables: para saber qué tablas existen. "
+    "  - describe_table: para conocer las columnas de una tabla. "
+    "  - run_query: para ejecutar consultas SELECT y obtener datos reales. "
     "Usa retrieve_constitution_context para preguntas sobre constitution.pdf o la Constitución de la República Dominicana. "
     "Usa retrieve_coopnama_servicios_context para preguntas sobre coopnama-servicios.pdf o los servicios de COOPNAMA. "
     "Si una herramienta no devuelve evidencia suficiente para responder, dilo con claridad y no inventes hechos."
@@ -81,7 +86,12 @@ async def build_agent() -> tuple[Any, MultiServerMCPClient]:
                 "transport": "stdio",
                 "command": sys.executable,
                 "args": [str(SERVER_PATH)],
-            }
+            },
+            "sql_coopnama": {
+                "transport": "stdio",
+                "command": sys.executable,
+                "args": [str(SQL_SERVER_PATH)],
+            },
         }
     )
 
