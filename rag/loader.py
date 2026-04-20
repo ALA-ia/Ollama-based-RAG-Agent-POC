@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from langchain_community.document_loaders import PyPDFLoader
+from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from rag.documents import get_document_spec
 
 DEFAULT_CHUNK_SIZE = 1000
-DEFAULT_CHUNK_OVERLAP = 150
+DEFAULT_CHUNK_OVERLAP = 200
 
 
 def load_pdf_documents(document_id: str):
@@ -32,12 +33,29 @@ def split_pdf_documents(
     chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
 ):
     spec = get_document_spec(document_id)
-    documents = load_pdf_documents(document_id)
+    pages = load_pdf_documents(document_id)
+
+    # Merge pages into one document. If a page ends mid-sentence (PDF line wrap across pages),
+    # join with a space so the splitter doesn't treat the page boundary as a paragraph break.
+    parts: list[str] = []
+    for page in pages:
+        text = page.page_content.strip()
+        if parts and parts[-1] and parts[-1][-1] not in ".!?\n":
+            parts.append(" " + text)
+        else:
+            parts.append(("\n\n" if parts else "") + text)
+    full_text = "".join(parts)
+    merged = Document(
+        page_content=full_text,
+        metadata={"source": spec.pdf_path.name, "document_id": spec.document_id, "document_title": spec.title},
+    )
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
+        separators=["\n\n", "\n", ". ", " ", ""],
     )
-    chunks = splitter.split_documents(documents)
+    chunks = splitter.split_documents([merged])
 
     for index, chunk in enumerate(chunks):
         chunk.metadata.setdefault("source", spec.pdf_path.name)
