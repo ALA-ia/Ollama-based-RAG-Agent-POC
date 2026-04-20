@@ -17,7 +17,7 @@ def _format_chunk(chunk) -> str:
         chunk.document.metadata.get("document_title", chunk.document.metadata.get("source", "document"))
     )
     score = f"{chunk.score:.3f}"
-    text = chunk.document.page_content.strip()
+    text = chunk.document.page_content.strip()[:800]
     return f"[{document_title} | {location} | score {score}] {text}"
 
 
@@ -30,7 +30,11 @@ def build_document_retrieval_tool(document_id: str):
         if not chunks:
             return f"No se encontró contexto relevante en {spec.pdf_path.name}."
 
-        return "\n\n".join(_format_chunk(chunk) for chunk in chunks)
+        context = "\n\n".join(_format_chunk(chunk) for chunk in chunks)
+
+        source_line = f"\n\n📄 Fuente: {spec.title} ({spec.pdf_path.name})"
+
+        return context + source_line
 
     return retrieve_document_context
 

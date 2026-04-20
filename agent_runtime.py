@@ -27,7 +27,9 @@ SYSTEM_PROMPT = (
     "  - run_query: para ejecutar consultas SELECT y obtener datos reales. "
     "Usa retrieve_constitution_context para preguntas sobre constitution.pdf o la Constitución de la República Dominicana. "
     "Usa retrieve_coopnama_servicios_context para preguntas sobre coopnama-servicios.pdf o los servicios de COOPNAMA. "
-    "Si una herramienta no devuelve evidencia suficiente para responder, dilo con claridad y no inventes hechos."
+    "Si una herramienta no devuelve evidencia suficiente para responder, dilo con claridad y no inventes hechos. "
+    "Responde únicamente lo que el usuario preguntó — no incluyas información adicional del contexto que no fue solicitada. "
+    "Cuando uses una herramienta de recuperación de documentos, copia al final de tu respuesta exactamente la línea '📄 Fuente: ...' que aparece en el contexto recuperado."
 )
 
 
